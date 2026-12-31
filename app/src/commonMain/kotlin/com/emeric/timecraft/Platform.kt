@@ -22,8 +22,7 @@ interface PdfExporter {
         title: String,
         subtitle: String,
         metrics: List<Pair<String, String>>,
-        clientBreakdown: List<Pair<String, String>>,
-        trackPoints: List<LocationPoint> = emptyList()
+        clientBreakdown: List<Pair<String, String>>
     )
 }
 

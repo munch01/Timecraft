@@ -46,8 +46,7 @@ class DesktopPdfExporter : PdfExporter {
         title: String,
         subtitle: String,
         metrics: List<Pair<String, String>>,
-        clientBreakdown: List<Pair<String, String>>,
-        trackPoints: List<LocationPoint>
+        clientBreakdown: List<Pair<String, String>>
     ) {
         try {
             val userHome = System.getProperty("user.home") ?: "."

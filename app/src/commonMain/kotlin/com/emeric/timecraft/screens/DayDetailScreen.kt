@@ -25,7 +25,6 @@ import com.emeric.timecraft.model.DayType
 import com.emeric.timecraft.model.DefaultSchedules
 import com.emeric.timecraft.model.Expense
 import com.emeric.timecraft.model.WorkDay
-import com.emeric.timecraft.utils.GpsStorage
 import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,17 +118,6 @@ fun DayDetailScreen(
 
     var expenses by remember { mutableStateOf(initialWorkDay?.expenses ?: emptyList<Expense>()) }
     
-    var distanceKm by remember(initialWorkDay, date) {
-        mutableStateOf(
-            if (initialWorkDay != null && initialWorkDay.distanceKm > 0.0) {
-                initialWorkDay.distanceKm
-            } else {
-                val gpsPoints = GpsStorage.getPointsForDate(date.toString())
-                GpsStorage.calculateDistanceKm(gpsPoints)
-            }
-        )
-    }
-
     var showTypeMenu by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -471,28 +459,6 @@ fun DayDetailScreen(
                 }
             }
 
-            // Section Déplacement / Distance
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.9f)),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Distance de déplacement (km)", fontWeight = FontWeight.Bold, color = Color(0xFF1A3A5A))
-                    OutlinedTextField(
-                        value = if (distanceKm == 0.0) "" else distanceKm.toString(),
-                        onValueChange = { newValue ->
-                            val cleanValue = newValue.replace(',', '.')
-                            distanceKm = cleanValue.toDoubleOrNull() ?: 0.0
-                        },
-                        label = { Text("Distance parcourue (km)") },
-                        leadingIcon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
 
             // Section Frais
             Card(
@@ -559,7 +525,6 @@ fun DayDetailScreen(
                             date = date,
                             type = selectedType,
                             isWorked = selectedType == DayType.WORKED,
-                            distanceKm = distanceKm,
                             clients = encodedClients,
                             expenses = expenses.filter { it.description.isNotBlank() || it.amount > 0 }
                         )

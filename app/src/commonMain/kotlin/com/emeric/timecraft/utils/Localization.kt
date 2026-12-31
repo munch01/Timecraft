@@ -47,7 +47,6 @@ object LanguageManager {
 class AppStrings(
     // Common / Navigation
     val calendar: String,
-    val trips: String,
     val report: String,
     val settings: String,
     val quit: String,
@@ -104,7 +103,6 @@ class AppStrings(
     val paidLeaveDays: String,
     val familyEventDays: String,
     val unpaidDays: String,
-    val gpsDistance: String,
     val totalExpenses: String,
     val weeklyAverage: String,
     val monthlyBase: String,
@@ -113,16 +111,10 @@ class AppStrings(
     val clientBreakdown: String,
     val monthByMonth: String,
 
-    // Map Screen
-    val gpsTracking: String,
-    val startTrip: String,
-    val stopTrip: String,
-    val distance: String
 )
 
 val StringsFr = AppStrings(
     calendar = "Calendrier",
-    trips = "Trajets",
     report = "Rapport",
     settings = "Paramètres",
     quit = "Quitter",
@@ -175,7 +167,6 @@ val StringsFr = AppStrings(
     paidLeaveDays = "Congés payés",
     familyEventDays = "Evénement familial",
     unpaidDays = "Congé sans solde",
-    gpsDistance = "Distance GPS parcourue",
     totalExpenses = "Total des frais",
     weeklyAverage = "Moyenne Hebdomadaire",
     monthlyBase = "Base mensuelle",
@@ -184,15 +175,10 @@ val StringsFr = AppStrings(
     clientBreakdown = "Répartition par Client",
     monthByMonth = "Détail Mois par Mois",
 
-    gpsTracking = "Suivi GPS",
-    startTrip = "Démarrer le trajet",
-    stopTrip = "Arrêter le trajet",
-    distance = "Distance"
 )
 
 val StringsEn = AppStrings(
     calendar = "Calendar",
-    trips = "Trips",
     report = "Report",
     settings = "Settings",
     quit = "Quit",
@@ -245,7 +231,6 @@ val StringsEn = AppStrings(
     paidLeaveDays = "Paid leave",
     familyEventDays = "Family event",
     unpaidDays = "Unpaid leave",
-    gpsDistance = "GPS Distance traveled",
     totalExpenses = "Total expenses",
     weeklyAverage = "Weekly Average",
     monthlyBase = "Monthly base",
@@ -254,15 +239,10 @@ val StringsEn = AppStrings(
     clientBreakdown = "Client Breakdown",
     monthByMonth = "Month by Month Details",
 
-    gpsTracking = "GPS Tracking",
-    startTrip = "Start trip",
-    stopTrip = "Stop trip",
-    distance = "Distance"
 )
 
 val StringsEs = AppStrings(
     calendar = "Calendario",
-    trips = "Trayectos",
     report = "Informe",
     settings = "Configuración",
     quit = "Salir",
@@ -315,7 +295,6 @@ val StringsEs = AppStrings(
     paidLeaveDays = "Vacaciones pagadas",
     familyEventDays = "Evento familiar",
     unpaidDays = "Permiso no retribuido",
-    gpsDistance = "Distancia GPS recorrida",
     totalExpenses = "Total de gastos",
     weeklyAverage = "Promedio Semanal",
     monthlyBase = "Base mensual",
@@ -324,10 +303,6 @@ val StringsEs = AppStrings(
     clientBreakdown = "Desglose por Cliente",
     monthByMonth = "Detalle Mes a Mes",
 
-    gpsTracking = "Rastreo GPS",
-    startTrip = "Iniciar trayecto",
-    stopTrip = "Detener trayecto",
-    distance = "Distancia"
 )
 
 fun getAppStrings(language: AppLanguage = LanguageManager.currentLanguage): AppStrings = when (language) {

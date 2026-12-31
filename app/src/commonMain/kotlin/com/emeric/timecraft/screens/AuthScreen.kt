@@ -44,6 +44,8 @@ fun AuthScreen(
     var isLoading by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var showResetPasswordDialog by remember { mutableStateOf(false) }
+    var resetEmail by remember { mutableStateOf("") }
 
     Box(
         modifier = modifier
@@ -174,6 +176,56 @@ fun AuthScreen(
                     if (isSignUp) "Déjà un compte ? Se connecter" else "Pas de compte ? S'inscrire"
                 )
             }
+
+            if (!isSignUp) {
+                TextButton(onClick = {
+                    resetEmail = email
+                    showResetPasswordDialog = true
+                }) {
+                    Text("Mot de passe oublié ?")
+                }
+            }
         }
+    }
+
+    if (showResetPasswordDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetPasswordDialog = false },
+            title = { Text("Réinitialiser le mot de passe") },
+            text = {
+                OutlinedTextField(
+                    value = resetEmail,
+                    onValueChange = { resetEmail = it },
+                    label = { Text("Adresse e-mail") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = resetEmail.isNotBlank(),
+                    onClick = {
+                        coroutineScope.launch {
+                            try {
+                                supabase.auth.resetPasswordForEmail(resetEmail.trim())
+                                showResetPasswordDialog = false
+                                errorMessage = "Un e-mail de réinitialisation vous a été envoyé."
+                            } catch (e: Exception) {
+                                errorMessage = e.message ?: "Impossible d'envoyer l'e-mail de réinitialisation"
+                                showResetPasswordDialog = false
+                            }
+                        }
+                    }
+                ) {
+                    Text("Envoyer")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetPasswordDialog = false }) {
+                    Text("Annuler")
+                }
+            }
+        )
     }
 }

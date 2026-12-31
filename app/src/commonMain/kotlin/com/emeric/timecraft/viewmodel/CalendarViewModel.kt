@@ -107,12 +107,7 @@ class CalendarViewModel {
                 val merged = workDays.toMutableMap()
                 fetchedMap.forEach { (date, fetchedWorkDay) ->
                     val localWorkDay = workDays[date]
-                    val finalDistance = if (fetchedWorkDay.distanceKm > 0.0) {
-                        fetchedWorkDay.distanceKm
-                    } else {
-                        localWorkDay?.distanceKm ?: 0.0
-                    }
-                    merged[date] = fetchedWorkDay.copy(distanceKm = finalDistance)
+                    merged[date] = fetchedWorkDay
                 }
                 workDays = merged
                 saveLocalWorkDays(merged)

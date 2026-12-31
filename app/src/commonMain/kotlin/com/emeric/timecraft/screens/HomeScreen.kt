@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.emeric.timecraft.getPdfExporter
 import com.emeric.timecraft.getPlatform
-import com.emeric.timecraft.getLocationTracker
 import com.emeric.timecraft.getSettingsStorage
 import com.emeric.timecraft.model.DayType
 import com.emeric.timecraft.utils.DateTimeUtils
@@ -93,7 +92,6 @@ fun HomeScreen(
                         Text(
                             text = when(currentTab) {
                                 0 -> strings.calendar
-                                1 -> strings.trips
                                 else -> strings.report
                             },
                             style = MaterialTheme.typography.titleLarge.copy(
@@ -127,8 +125,7 @@ fun HomeScreen(
                         viewModel = calendarViewModel,
                         onDayClick = onDayClick
                     )
-                    1 -> MapScreen()
-                    2 -> ReportScreen(viewModel = calendarViewModel)
+                    1 -> ReportScreen(viewModel = calendarViewModel)
                 }
 
                 // Floating Bottom Bar
@@ -150,8 +147,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
                         NavTabItem(0, Icons.Default.CalendarMonth, strings.calendar, currentTab) { currentTab = 0 }
-                        NavTabItem(1, Icons.Default.Map, strings.trips, currentTab) { currentTab = 1 }
-                        NavTabItem(2, Icons.Default.BarChart, strings.report, currentTab) { currentTab = 2 }
+                        NavTabItem(1, Icons.Default.BarChart, strings.report, currentTab) { currentTab = 1 }
                     }
                 }
 
@@ -200,8 +196,6 @@ fun ReportScreen(viewModel: CalendarViewModel) {
     val coroutineScope = rememberCoroutineScope()
     val strings = getAppStrings(LanguageManager.currentLanguage)
     val pdfExporter = remember { getPdfExporter() }
-    val locationTracker = remember { getLocationTracker() }
-    val trackHistory by locationTracker.trackHistory.collectAsState()
 
     val formatH = { hrs: Double ->
         val h = hrs.toInt()
@@ -275,18 +269,6 @@ fun ReportScreen(viewModel: CalendarViewModel) {
                 DateTimeUtils.getDaysInMonth(currentMonth.year, currentMonth.month)
             }
             val daysInMonthCount = monthDates.size
-            val startOfMonth = LocalDate(currentMonth.year, currentMonth.month, 1)
-            val endOfMonth = LocalDate(currentMonth.year, currentMonth.month, daysInMonthCount)
-
-            val monthGpsPoints = remember(currentMonth, trackHistory) {
-                val stored = GpsStorage.getPointsForPeriod(startOfMonth, endOfMonth)
-                if (stored.isNotEmpty()) stored else trackHistory
-            }
-
-            val totalMonthDistanceKm = remember(monthDates, viewModel.workDays, trackHistory) {
-                calculateTotalPeriodDistanceKm(monthDates, viewModel.workDays, trackHistory)
-            }
-
             val workedDaysCount = monthDays.count { it.type == DayType.WORKED }
             val rttDaysCount = monthDays.count { it.type == DayType.RTT }
             val leaveDaysCount = monthDays.count { it.type == DayType.PAID_LEAVE }
@@ -521,7 +503,6 @@ fun ReportScreen(viewModel: CalendarViewModel) {
                             "Congés payés" to "$leaveDaysCount jours",
                             "Evénement familial" to "$familyDaysCount jours",
                             "Congé sans solde" to "$unpaidDaysCount jours",
-                            "Distance de déplacement" to "${(round(totalMonthDistanceKm * 10.0) / 10.0)} km",
                             "Total des frais" to "$totalExpenses €"
                         )
                         val clientBreakdown = clientHoursMap.map { (client, hrs) -> client to formatH(hrs) }
@@ -529,8 +510,7 @@ fun ReportScreen(viewModel: CalendarViewModel) {
                             title = "Rapport Mensuel - ${DateTimeUtils.getMonthName(currentMonth.month)} ${currentMonth.year}",
                             subtitle = "Généré par TimeCraft - Suivi d'activité",
                             metrics = metrics,
-                            clientBreakdown = clientBreakdown,
-                            trackPoints = monthGpsPoints
+                            clientBreakdown = clientBreakdown
                         )
                     }
                 },
@@ -561,7 +541,6 @@ fun ReportScreen(viewModel: CalendarViewModel) {
 
                     HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
 
-                    ReportRow("🚗 Distance de déplacement", "${(round(totalMonthDistanceKm * 10.0) / 10.0)} km", Color(0xFF1976D2))
                     ReportRow("💶 Total des frais engagés", "$totalExpenses €", Color(0xFF388E3C))
                 }
             }
@@ -613,15 +592,6 @@ fun ReportScreen(viewModel: CalendarViewModel) {
                 Month.entries.flatMap { month ->
                     DateTimeUtils.getDaysInMonth(selectedYear, month)
                 }
-            }
-
-            val yearGpsPoints = remember(selectedYear, trackHistory) {
-                val stored = GpsStorage.getPointsForPeriod(startOfYear, endOfYear)
-                if (stored.isNotEmpty()) stored else trackHistory
-            }
-
-            val totalYearDistanceKm = remember(yearDates, viewModel.workDays, trackHistory) {
-                calculateTotalPeriodDistanceKm(yearDates, viewModel.workDays, trackHistory)
             }
 
             val totalWorkedDaysYear = yearDays.count { it.type == DayType.WORKED }
@@ -693,7 +663,6 @@ fun ReportScreen(viewModel: CalendarViewModel) {
                             "Moyenne hebdo sur l'année" to "${formatH(yearlyWeeklyAvg)} / sem (réf. $targetStr)",
                             "Total RTT pris" to "$totalRttYear jours",
                             "Total Congés payés" to "$totalLeaveYear jours",
-                            "Distance GPS / Déplacement" to "${(round(totalYearDistanceKm * 10.0) / 10.0)} km",
                             "Total des frais" to "$totalExpensesYear €"
                         )
                         val clientBreakdown = yearClientHoursMap.map { (client, hrs) -> client to formatH(hrs) }
@@ -701,8 +670,7 @@ fun ReportScreen(viewModel: CalendarViewModel) {
                             title = "Rapport Annuel - Année $selectedYear",
                             subtitle = "Généré par TimeCraft - Bilan annuel",
                             metrics = metrics,
-                            clientBreakdown = clientBreakdown,
-                            trackPoints = yearGpsPoints
+                            clientBreakdown = clientBreakdown
                         )
                     }
                 },
@@ -731,7 +699,6 @@ fun ReportScreen(viewModel: CalendarViewModel) {
 
                     HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
 
-                    ReportRow("🚗 Distance de déplacement", "${(round(totalYearDistanceKm * 10.0) / 10.0)} km", Color(0xFF1976D2))
                     ReportRow("💶 Total des frais de l'année", "$totalExpensesYear €", Color(0xFF388E3C))
                 }
             }
@@ -793,35 +760,4 @@ private fun ReportRow(label: String, value: String, color: Color) {
         }
         Text(value, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF1A3A5A))
     }
-}
-
-private fun calculateTotalPeriodDistanceKm(
-    dates: List<LocalDate>,
-    workDaysMap: Map<LocalDate, com.emeric.timecraft.model.WorkDay>,
-    trackHistory: List<com.emeric.timecraft.LocationPoint>
-): Double {
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val trackedDatesSet = GpsStorage.getAllTrackedDates().toSet()
-    var totalKm = 0.0
-
-    for (date in dates) {
-        val workDay = workDaysMap[date]
-        val manualKm = workDay?.distanceKm ?: 0.0
-        if (manualKm > 0.0) {
-            totalKm += manualKm
-        } else {
-            val dateStr = date.toString()
-            val points = if (trackedDatesSet.contains(dateStr)) {
-                GpsStorage.getPointsForDate(dateStr)
-            } else if (date == today) {
-                trackHistory
-            } else {
-                emptyList()
-            }
-            if (points.isNotEmpty()) {
-                totalKm += GpsStorage.calculateDistanceKm(points)
-            }
-        }
-    }
-    return totalKm
 }
